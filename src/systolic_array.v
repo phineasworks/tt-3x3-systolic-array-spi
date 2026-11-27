@@ -3,10 +3,8 @@
 //   A flows left -> right, B flows top -> bottom.
 //   Lane i of A and of B is delayed i steps by a skew shift register, so PE(i,j)
 //   sees the operands sent at step t during step t + i + j.
-//   mode reaches the PEs through a 4*N*N-stage shift chain (4 local copies per PE, see
-//   mac_int8_int4.v), which avoids high-fanout mode registers (Yosys would merge plain copies,
-//   but the stages of a chain have different inputs). The last stage is valid 4*N*N cycles after
-//   a header; the first data step comes at least 2N bytes = 64N cycles later.
+//   mode reaches the PEs through an N*N-stage shift chain (one local copy per PE),
+//   which avoids a single high-fanout register (Yosys would merge plain copies).
 //   c_flat[(i*N+j)*ACC_W +: ACC_W] = C[i][j]
 
 `default_nettype none
@@ -65,13 +63,12 @@ module systolic_array #(
         end
     endgenerate
 
-    // ---------------- mode shift chain: PE k = i*N+j gets copies 4k .. 4k+3 ----------------
-    localparam integer NM = 4 * N * N;
-    reg [NM-1:0] m;
+    // ---------------- mode shift chain: PE k = i*N+j gets mode k+1 cycles later ----------------
+    reg [N*N-1:0] m;
 
     always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) m <= {NM{1'b0}};
-        else        m <= {m[NM-2:0], mode};
+        if (!rst_n) m <= {N*N{1'b0}};
+        else        m <= {m[N*N-2:0], mode};
     end
 
     // ---------------- clear shift chain: PE k is cleared k+1 cycles after clr ----------------
@@ -105,7 +102,7 @@ module systolic_array #(
                     .rst_n(rst_n),
                     .en   (step_en),
                     .clr  (cl[i*N+j]),
-                    .mode (m[4*(i*N+j) +: 4]),
+                    .mode (m[i*N+j]),
                     .a_in (a_bus[(i*(N+1)+j)*8 +: 8]),
                     .b_in (b_bus[(i*N+j)*8 +: 8]),
                     .a_out(a_bus[(i*(N+1)+j+1)*8 +: 8]),

@@ -1,0 +1,60 @@
+rm -f results.xml
+/tmp/tmp.lQKmBsTSgj/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -I/mnt/c/self_learning/Claude_Code/systolic_array_3x3/test/../src -f sim_build/rtl/cmds.f  /mnt/c/self_learning/Claude_Code/systolic_array_3x3/test/../src/tt_um_sa3x3_int8int4.v /mnt/c/self_learning/Claude_Code/systolic_array_3x3/test/../src/spi_slave.v /mnt/c/self_learning/Claude_Code/systolic_array_3x3/test/../src/frame_ctrl.v /mnt/c/self_learning/Claude_Code/systolic_array_3x3/test/../src/input_stager.v /mnt/c/self_learning/Claude_Code/systolic_array_3x3/test/../src/systolic_array.v /mnt/c/self_learning/Claude_Code/systolic_array_3x3/test/../src/pe.v /mnt/c/self_learning/Claude_Code/systolic_array_3x3/test/../src/mac_int8_int4.v /mnt/c/self_learning/Claude_Code/systolic_array_3x3/test/../src/mul5s.v /mnt/c/self_learning/Claude_Code/systolic_array_3x3/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test COCOTB_TESTCASE=  COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog       \
+	 /tmp/tmp.lQKmBsTSgj/vvp -m /home/asic/venv-asic/lib/python3.12/site-packages/cocotb/libs/libcocotbvpi_icarus.so   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/home/asic/venv-asic/lib/python3.12/site-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /home/asic/venv-asic/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1795804802
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/asic/venv-asic/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 14.0 (devel)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test.test_read_after_reset (1/10)
+                                                            Runs first, so it sees the true power-up state: reading before any job returns all zeros (every
+ 86828.40ns INFO     cocotb.regression                  test.test_read_after_reset passed
+ 86828.40ns INFO     cocotb.regression                  running test.test_examples (2/10)
+                                                            Fixed INT8 and INT4 examples, byte-exact on the wire.
+219416.80ns INFO     cocotb.regression                  test.test_examples passed
+219416.80ns INFO     cocotb.regression                  running test.test_extremes (3/10)
+                                                            Range limits: INT8 result reaches +49152 and -48768 (needs 17 bits).
+460245.20ns INFO     cocotb.regression                  test.test_extremes passed
+460245.20ns INFO     cocotb.regression                  running test.test_random (4/10)
+                                                            Random INT8 / INT4 jobs, mode interleaved, against the reference model.
+3332193.60ns INFO     cocotb.regression                  test.test_random passed
+3332193.60ns INFO     cocotb.regression                  running test.test_abort (5/10)
+                                                            Too few data bytes -> job dropped, out_valid stays 0; next job works.
+3392062.00ns INFO     cocotb.regression                  test.test_abort passed
+3392062.00ns INFO     cocotb.regression                  running test.test_invalid_header (6/10)
+                                                            Invalid headers (incl. 0x81) are ignored; MISO returns 0; result unchanged.
+3528010.40ns INFO     cocotb.regression                  test.test_invalid_header passed
+3528010.40ns INFO     cocotb.regression                  running test.test_extra_bytes_and_overread (7/10)
+                                                            Extra data bytes are ignored; read past the last result byte returns 0; reads repeat.
+3620016.41ns INFO     cocotb.regression                  test.test_extra_bytes_and_overread passed
+3620016.41ns INFO     cocotb.regression                  running test.test_fast_cs_release (8/10)
+                                                            CS_n raised 0..2 ns after the last SCLK falling edge, over many SCLK/clk phases:
+4779736.41ns INFO     cocotb.regression                  test.test_fast_cs_release passed
+4779736.41ns INFO     cocotb.regression                  running test.test_cs_release_margin (9/10)
+                                                            Margin of the end-of-frame decision (frame_end is reported 2 cycles after the CS_n edge).
+7346624.81ns INFO     cocotb.regression                  test.test_cs_release_margin passed
+7346624.81ns INFO     cocotb.regression                  running test.test_int4_padding_ignored (10/10)
+                                                            N is odd: the high nibble of every byte of the last INT4 step has no k. The chip must ignore
+8490333.21ns INFO     cocotb.regression                  test.test_int4_padding_ignored passed
+8490333.21ns INFO     cocotb.regression                  ********************************************************************************************
+                                                        ** TEST                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ********************************************************************************************
+                                                        ** test.test_read_after_reset           PASS       86828.40           0.17     512816.09  **
+                                                        ** test.test_examples                   PASS      132588.40           0.28     473497.33  **
+                                                        ** test.test_extremes                   PASS      240828.40           0.42     572026.59  **
+                                                        ** test.test_random                     PASS     2871948.40           4.31     666419.94  **
+                                                        ** test.test_abort                      PASS       59868.40           0.09     702562.80  **
+                                                        ** test.test_invalid_header             PASS      135948.40           0.18     747799.41  **
+                                                        ** test.test_extra_bytes_and_overread   PASS       92006.00           0.13     699540.43  **
+                                                        ** test.test_fast_cs_release            PASS     1159720.00           2.04     568899.83  **
+                                                        ** test.test_cs_release_margin          PASS     2566888.40           4.02     637756.34  **
+                                                        ** test.test_int4_padding_ignored       PASS     1143708.40           1.70     674619.54  **
+                                                        ********************************************************************************************
+                                                        ** TESTS=10 PASS=10 FAIL=0 SKIP=0                8490333.21          13.34     636337.27  **
+                                                        ********************************************************************************************
+FST info: dumpfile tb.fst opened for output.

@@ -9,7 +9,7 @@ module pe #(
     input  wire                     rst_n,
     input  wire                     en,      // advance one step
     input  wire                     clr,     // clear (priority over en)
-    input  wire                     mode,
+    input  wire [3:0]               mode,    // 4 copies of the job's mode (see mac_int8_int4.v)
     input  wire [7:0]               a_in,
     input  wire [7:0]               b_in,
     output reg  [7:0]               a_out,

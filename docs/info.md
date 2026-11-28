@@ -70,6 +70,9 @@ all results read as 0.
 3. Wait until `OUT_VALID` (uo[2]) is high. This takes about 11 clock cycles after the last SCLK rising edge. A host
    that only has the four SPI wires can start the read frame right away: the read header alone takes at least
    64 clock cycles, so the results are ready before the first result byte is sent.
+   The SPI frames carry no status (the header reply is always `0x5A`), so such a host cannot tell a finished job
+   from a dropped one: after a dropped job the read returns zeros or partial sums. Check `OUT_VALID` before
+   reading whenever a write frame may have been cut short.
 4. Send a read frame (`0x80` followed by 27 dummy bytes) and decode the 9 results.
 
 SPI timing requirements (f_clk = 50 MHz, one clock cycle = 20 ns). SCLK, MOSI and CS_N are each

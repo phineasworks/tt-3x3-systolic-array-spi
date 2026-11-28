@@ -72,10 +72,10 @@ module systolic_array #(
     end
 
     // ---------------- clear shift chain: PE k is cleared k+1 cycles after clr ----------------
-    // A single clr register driving all N*N PEs (~800 flip-flops) failed setup in the slow
-    // corner. Clearing is not time-critical (the first data step comes >= 256 cycles after
-    // the header), so each PE gets its own stage of a chain: fanout ~50 per stage, and the
-    // stages have different inputs, so synthesis cannot merge them back into one register.
+    // A single clr register driving all N*N PEs (~800 flip-flops in the 4x4 version) failed setup
+    // in the slow corner. Clearing is not time-critical (the first data step comes >= 64*N cycles
+    // after the header: 2N bytes at SCLK <= f/4; 192 for N = 3), so each PE gets its own
+    // stage of a chain: fanout ~50 per stage, and the stages have different inputs, so synthesis cannot merge them back into one register.
     reg [N*N-1:0] cl;
 
     always @(posedge clk or negedge rst_n) begin
